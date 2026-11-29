@@ -921,7 +921,7 @@ struct PhotoMotionPanel: View {
                         }
                     }
                 }
-                .frame(maxHeight: tab == .motion ? 220 : 190)
+                .frame(maxHeight: tab == .motion ? 260 : 190)
                 if tab == .entrance || tab == .exit {
                     LabeledSlider(title: "Length", value: Binding(
                         get: { tab == .entrance ? anim.inDuration : anim.outDuration },
@@ -968,11 +968,11 @@ struct PhotoMotionPanel: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 PhotoMotionPreview(motion: m)
-                    .frame(height: 44)
+                    .frame(height: 56)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+                            .strokeBorder(.white.opacity(0.18), lineWidth: 1)
                     }
                 Text(m.displayName).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
             }
