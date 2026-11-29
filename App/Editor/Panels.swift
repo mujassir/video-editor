@@ -903,15 +903,17 @@ struct PhotoMotionPanel: View {
                             tile("None", "nosign", selected: (tab == .entrance ? anim.entrance : anim.exit) == nil,
                                  id: "anim.\(tab.rawValue).none") { setEntrance(nil) }
                             ForEach(ClipEntrance.allCases) { k in
-                                tile(k.displayName, k.systemImage,
-                                     selected: (tab == .entrance ? anim.entrance : anim.exit) == k,
-                                     id: "anim.\(tab.rawValue).\(k.rawValue)") { setEntrance(k) }
+                                entranceTile(
+                                    k,
+                                    isExit: tab == .exit,
+                                    selected: (tab == .entrance ? anim.entrance : anim.exit) == k,
+                                    id: "anim.\(tab.rawValue).\(k.rawValue)"
+                                ) { setEntrance(k) }
                             }
                         case .combo:
                             tile("None", "nosign", selected: anim.combo == nil, id: "anim.combo.none") { setCombo(nil) }
                             ForEach(ClipCombo.allCases) { k in
-                                tile(k.displayName, k.systemImage, selected: anim.combo == k,
-                                     id: "anim.combo.\(k.rawValue)") { setCombo(k) }
+                                comboTile(k, selected: anim.combo == k, id: "anim.combo.\(k.rawValue)") { setCombo(k) }
                             }
                         case .motion:
                             // ANM-4: looping previews of the real camera move (not icons).
@@ -921,7 +923,7 @@ struct PhotoMotionPanel: View {
                         }
                     }
                 }
-                .frame(maxHeight: tab == .motion ? 260 : 190)
+                .frame(maxHeight: tab == .motion ? 260 : 260)
                 if tab == .entrance || tab == .exit {
                     LabeledSlider(title: "Length", value: Binding(
                         get: { tab == .entrance ? anim.inDuration : anim.outDuration },
@@ -956,6 +958,50 @@ struct PhotoMotionPanel: View {
                 Text(title).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity).padding(.vertical, 9)
+            .background(selected ? Theme.accent : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func entranceTile(_ kind: ClipEntrance, isExit: Bool, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                ClipAnimationPreview(kind: .entrance(kind, isExit: isExit))
+                    .frame(height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+                    }
+                Text(kind.displayName).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 6)
+            .background(selected ? Theme.accent : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func comboTile(_ kind: ClipCombo, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                ClipAnimationPreview(kind: .combo(kind))
+                    .frame(height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+                    }
+                Text(kind.displayName).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 6)
             .background(selected ? Theme.accent : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
             .foregroundStyle(.white)
         }

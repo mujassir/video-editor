@@ -485,15 +485,16 @@ private fun AnimatePanel(model: EditorModel, clipID: UUID? = null, textID: UUID?
                 "In", "Out" -> {
                     val isIn = tabs[tab] == "In"
                     val current = if (isIn) anim.entrance else anim.exit
-                    TileGrid(listOf<Pair<String, ClipEntrance?>>("None" to null) + ClipEntrance.entries.map { it.displayName to it }, current,
-                        prefix = if (isIn) "anim.In" else "anim.Out") { k -> set(if (isIn) anim.copy(entrance = k) else anim.copy(exit = k)) }
+                    EntranceTileGrid(current, isExit = !isIn, prefix = if (isIn) "anim.In" else "anim.Out") { k ->
+                        set(if (isIn) anim.copy(entrance = k) else anim.copy(exit = k))
+                    }
                     LabeledSlider("Length", (if (isIn) anim.inDuration else anim.outDuration).toFloat(), 0.2f..3f, { String.format(Locale.US, "%.1fs", it) }) { v ->
                         val a = if (isIn) anim.copy(inDuration = v.toDouble()) else anim.copy(outDuration = v.toDouble())
                         if (clip != null) model.editCoalescing("Animation length", "alen-${clip.id}") { it.updatingClip(clip.id) { c -> c.copy(animation = a) } }
                         else if (text != null) model.editCoalescing("Animation length", "alen-${text.id}") { it.updatingText(text.id) { o -> o.copy(animation = a) } }
                     }
                 }
-                "Combo" -> TileGrid(listOf<Pair<String, ClipCombo?>>("None" to null) + ClipCombo.entries.map { it.displayName to it }, anim.combo, "anim.combo") { k -> set(anim.copy(combo = k)) }
+                "Combo" -> ComboTileGrid(anim.combo, "anim.combo") { k -> set(anim.copy(combo = k)) }
                 "Motion" -> {
                     val c = clip ?: return@Column
                     // ANM-4: looping previews of the real camera move (not icons).
@@ -538,6 +539,64 @@ private fun <T> TileGrid(items: List<Pair<String, T>>, selected: T, prefix: Stri
             Box(Modifier.size(76.dp, 44.dp).clip(RoundedCornerShape(10.dp)).background(if (value == selected) Palette.accent else Palette.surfaceRaised)
                 .clickable { onPick(value) }.testTag("$prefix.${(value as? Enum<*>)?.name ?: "none"}"), contentAlignment = Alignment.Center) {
                 Text(title, color = Color.White, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EntranceTileGrid(selected: ClipEntrance?, isExit: Boolean, prefix: String, onPick: (ClipEntrance?) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier.size(76.dp, 44.dp).clip(RoundedCornerShape(10.dp)).background(if (selected == null) Palette.accent else Palette.surfaceRaised)
+                .clickable { onPick(null) }.testTag("$prefix.none"),
+            contentAlignment = Alignment.Center,
+        ) { Text("None", color = Color.White, fontSize = 11.sp) }
+
+        ClipEntrance.entries.forEach { k ->
+            val isSelected = selected == k
+            Column(
+                Modifier
+                    .width(76.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (isSelected) Palette.accent else Palette.surfaceRaised)
+                    .clickable { onPick(k) }
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                    .testTag("$prefix.${k.name}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ClipAnimationPreview(kind = k, isExit = isExit, modifier = Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(6.dp)))
+                Spacer(Modifier.height(4.dp))
+                Text(k.displayName, color = Color.White, fontSize = 11.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComboTileGrid(selected: ClipCombo?, prefix: String, onPick: (ClipCombo?) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier.size(76.dp, 44.dp).clip(RoundedCornerShape(10.dp)).background(if (selected == null) Palette.accent else Palette.surfaceRaised)
+                .clickable { onPick(null) }.testTag("$prefix.none"),
+            contentAlignment = Alignment.Center,
+        ) { Text("None", color = Color.White, fontSize = 11.sp) }
+
+        ClipCombo.entries.forEach { k ->
+            val isSelected = selected == k
+            Column(
+                Modifier
+                    .width(76.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (isSelected) Palette.accent else Palette.surfaceRaised)
+                    .clickable { onPick(k) }
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                    .testTag("$prefix.${k.name}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ClipAnimationPreview(kind = k, modifier = Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(6.dp)))
+                Spacer(Modifier.height(4.dp))
+                Text(k.displayName, color = Color.White, fontSize = 11.sp, maxLines = 1)
             }
         }
     }
