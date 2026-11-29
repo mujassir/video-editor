@@ -330,6 +330,37 @@ public extension Project {
         }
     }
 
+    /// ANM-6: sets the clip's one animation (In, Out, Combo or photo Motion) and clears the
+    /// others; `nil` clears them all. In and Out lengths are kept. With `allClips`, the same
+    /// choice goes to every clip (Motion only to photos, as ANM-5 says).
+    mutating func setAnimation(_ choice: AnimationChoice?, clipID: UUID, allClips: Bool = false) throws {
+        guard let index = clipIndex(clipID) else { throw EditError.clipNotFound }
+        func apply(_ i: Int) {
+            var a = clips[i].animation ?? ClipAnimation()
+            a.entrance = nil
+            a.exit = nil
+            a.combo = nil
+            var motion: PhotoMotion?
+            switch choice {
+            case .entrance(let k): a.entrance = k
+            case .exit(let k): a.exit = k
+            case .combo(let k): a.combo = k
+            case .motion(let m): motion = m == .none ? nil : m
+            case nil: break
+            }
+            clips[i].animation = a.isEmpty ? nil : a
+            clips[i].photoMotion = clips[i].isStill ? motion : nil
+        }
+        if allClips {
+            for i in clips.indices {
+                if case .motion = choice, clips[i].kind != .photo, i != index { continue }
+                apply(i)
+            }
+        } else {
+            apply(index)
+        }
+    }
+
     /// Sets the motion on one still clip, or on every photo when `allPhotos` is true.
     mutating func setPhotoMotion(_ motion: PhotoMotion?, clipID: UUID, allPhotos: Bool = false) throws {
         guard let index = clipIndex(clipID) else { throw EditError.clipNotFound }

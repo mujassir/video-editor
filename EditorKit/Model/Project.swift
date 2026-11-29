@@ -272,6 +272,26 @@ public struct ClipAnimation: Codable, Hashable, Sendable {
     public var isEmpty: Bool { entrance == nil && exit == nil && combo == nil }
 }
 
+/// ANM-6: the one animation a clip has, picked in the Animate panel's single row.
+public enum AnimationChoice: Hashable, Sendable {
+    case entrance(ClipEntrance)
+    case exit(ClipEntrance)
+    case combo(ClipCombo)
+    case motion(PhotoMotion)
+}
+
+public extension VideoClip {
+    /// The animation shown as selected. Older projects may hold several; In wins, then Out,
+    /// Combo and Motion, and the next edit keeps only the new choice.
+    var animationChoice: AnimationChoice? {
+        if let k = animation?.entrance { return .entrance(k) }
+        if let k = animation?.exit { return .exit(k) }
+        if let k = animation?.combo { return .combo(k) }
+        if let m = photoMotion, m != .none { return .motion(m) }
+        return nil
+    }
+}
+
 /// Animated camera move over a still image.
 public enum PhotoMotion: String, Codable, CaseIterable, Sendable, Identifiable {
     case none, zoomIn, zoomOut, panLeft, panRight, panUp, panDown, kenBurns
