@@ -70,15 +70,18 @@ split,speed,subtitles,filters,transitions,reverse,reframe,montage,clip,vlog,slid
 
 No trademarked app names (Guideline 2.3.7): `tiktok`, `reels` and `shorts` were removed on 2026-11-25.
 
-### URLs
+### URLs (next build — set in App Store Connect)
 
 | Field | Value |
 |---|---|
-| Support URL | https://mujassir.github.io/video-editor/ (set) |
-| Marketing URL | Not used |
-| Privacy Policy URL | https://mujassir.github.io/video-editor/privacy.html (set, on the App Privacy page) |
+| Marketing URL | https://mujassir.com/cutnweld/ |
+| Privacy Policy URL | https://mujassir.com/cutnweld/privacy |
+| Support URL | https://mujassir.com/cutnweld/support |
+| Terms of Use URL | https://mujassir.com/cutnweld/terms |
 
-Both pages are GitHub Pages served from the `gh-pages` branch. Their source is in `docs/appstore/site/`. To update them, change the files there and push them to `gh-pages` again.
+Canonical pages live on mujassir.com (`docs/cutnweld/` in the mujassir/mujassir repo). Trailing-slash redirects are fine. The older `docs/appstore/site/` files on `gh-pages` can redirect or be retired once App Store Connect points at these URLs.
+
+**Next-build checklist:** paste the three ASC fields (Marketing / Privacy / Support) exactly as above before submitting. Support page must be live on mujassir.com (merge the site PR that adds `/cutnweld/support`) before review.
 
 ### Copyright
 
@@ -90,7 +93,7 @@ Not shown for the first version.
 
 ## App Privacy
 
-Answer **"No, we do not collect data from this app."** That gives the "Data Not Collected" label. It's accurate: the app has no network code, no analytics and no third-party SDKs (AGENTS.md rule 4), and `App/PrivacyInfo.xcprivacy` declares no tracking and no collected data.
+Answer **"No, we do not collect data from this app."** That gives the "Data Not Collected" label. It's accurate: the only network code is the App Store update check (app ID and country code, no user data), and there are no analytics or third-party SDKs (AGENTS.md rule 4), and `App/PrivacyInfo.xcprivacy` declares no tracking and no collected data.
 
 ## Privacy policy (to host)
 
@@ -143,6 +146,7 @@ Set in App Store Connect on 2026-11-24: **147 countries or regions**. Not availa
 ## TestFlight
 
 - Build **1.0.0 (1)** uploaded 2026-11-24 (had ITMS-91306: Metal shader source in the release build). **1.0.0 (2)** uploaded the same day with `MTL_ENABLE_DEBUG_INFO: NO` for Release, which fixes it.
+- Build **1.1.0 (5)** uploaded 2026-11-29: the single-row Animate panel with one animation per clip (`ANM-1`, `ANM-6`).
 - Internal group **Internal Testers** with automatic distribution: every new build goes to its testers without review.
 - Not submitted for App Review.
 - To upload the next build, raise `CURRENT_PROJECT_VERSION` in `project.yml` first (build numbers must go up).

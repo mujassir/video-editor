@@ -32,14 +32,14 @@ Apple's message also listed these common issues to check: bugs and crashes on re
 | No trademarked app names in keywords | 2.3.7 | **Fixed.** Removed `tiktok`, `reels` and `shorts` |
 | No third-party app names in the description | 2.3.7 | **Fixed.** "share to WhatsApp, Instagram, TikTok…" became "share to your favourite apps, Messages and AirDrop" |
 | App Privacy answers published | 5.1.1 | **To do (you).** "Data Not Collected" is answered but not published. Click **Publish** on App Privacy |
-| Privacy policy URL works | 5.1.1 | OK (HTTP 200) |
-| Support URL works | 1.5 | OK (HTTP 200) |
+| Privacy policy URL works | 5.1.1 | OK — https://mujassir.com/cutnweld/privacy |
+| Support URL works | 1.5 | **Next build:** https://mujassir.com/cutnweld/support (must be live after site PR merge). Marketing: https://mujassir.com/cutnweld/ |
 | Content Rights | 5.2 | **Fixed.** Was not set. Now "does not contain, show or access third-party content" |
 | Age rating | 1.3 | OK. 4+ |
 | Permission prompts explain their use | 5.1.1 | OK. Photos, Photos (add) and Speech Recognition strings are clear and specific |
 | No unused permissions | 5.1.1 | OK. No camera, microphone or location use in the code |
 | Privacy manifest | 5.1.2 | OK. No tracking and no data collected. The app uses no required-reason APIs (`attributesOfItem` reads only `.size`) |
-| No network, SDKs or server AI | 2.5.2, 5.1 | OK. No URLSession or third-party code. Speech is forced on-device |
+| No network, SDKs or server AI | 2.5.2, 5.1 | OK. The only URLSession call is the App Store update check (`App/UpdateChecker.swift`, app ID and country code). No third-party code. Speech is forced on-device |
 | Encryption declaration | Export | OK. `ITSAppUsesNonExemptEncryption = NO` |
 | No in-app purchases or ads | 3.1.1 | OK. Free with nothing to buy |
 | Availability | — | OK. 147 regions (no China mainland or EU), iPhone and iPad only, Mac and Vision Pro off |

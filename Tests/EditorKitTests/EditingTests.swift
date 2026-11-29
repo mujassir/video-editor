@@ -1092,3 +1092,65 @@ struct SpeedRetimeTests {
         #expect(p == before)
     }
 }
+
+@Suite("Animate: one animation at a time")
+struct OneAnimationTests {
+    private func project() -> Project {
+        var p = makeProject([4, 4])
+        p.appendClip(for: MediaItem(kind: .photo, fileName: "p.jpg", naturalSize: CGSize(width: 10, height: 10),
+                                    duration: .zero, hasAudio: false))
+        return p
+    }
+
+    @Test func ANM6_pickingReplacesThePreviousAnimation() throws {
+        var p = project()
+        let id = p.clips[0].id
+        try p.setAnimation(.entrance(.zoomIn), clipID: id)
+        try p.updateClip(id) { $0.animation?.inDuration = 1.2 }
+        try p.setAnimation(.exit(.fade), clipID: id)
+        #expect(p.clips[0].animation?.entrance == nil)
+        #expect(p.clips[0].animation?.exit == .fade)
+        #expect(p.clips[0].animation?.inDuration == 1.2, "lengths are kept")
+        try p.setAnimation(.combo(.pulse), clipID: id)
+        #expect(p.clips[0].animationChoice == .combo(.pulse))
+        #expect(p.clips[0].animation?.exit == nil)
+        try p.setAnimation(nil, clipID: id)
+        #expect(p.clips[0].animation == nil)
+        #expect(p.clips[0].animationChoice == nil)
+    }
+
+    @Test func ANM6_motionAndInOutExcludeEachOtherOnPhotos() throws {
+        var p = project()
+        let photo = p.clips[2].id
+        try p.setAnimation(.entrance(.fade), clipID: photo)
+        try p.setAnimation(.motion(.kenBurns), clipID: photo)
+        #expect(p.clips[2].animation == nil)
+        #expect(p.clips[2].photoMotion == .kenBurns)
+        try p.setAnimation(.combo(.float), clipID: photo)
+        #expect(p.clips[2].photoMotion == nil)
+        #expect(p.clips[2].animationChoice == .combo(.float))
+        try p.setAnimation(.motion(PhotoMotion.none), clipID: photo)
+        #expect(p.clips[2].animationChoice == nil)
+    }
+
+    @Test func ANM6_olderProjectsWithSeveralShowTheFirst() {
+        var clip = project().clips[2]
+        var a = ClipAnimation()
+        a.exit = .fade
+        a.combo = .pulse
+        clip.animation = a
+        clip.photoMotion = .zoomIn
+        #expect(clip.animationChoice == .exit(.fade))
+    }
+
+    @Test func ANM5_applyToAllGivesEveryClipOnlyThatAnimation() throws {
+        var p = project()
+        try p.setAnimation(.motion(.zoomIn), clipID: p.clips[2].id)
+        try p.setAnimation(.entrance(.pop), clipID: p.clips[1].id)
+        try p.setAnimation(.combo(.shake), clipID: p.clips[0].id, allClips: true)
+        #expect(p.clips.allSatisfy { $0.animationChoice == .combo(.shake) })
+        try p.setAnimation(.motion(.panLeft), clipID: p.clips[2].id, allClips: true)
+        #expect(p.clips[2].animationChoice == .motion(.panLeft))
+        #expect(p.clips[0].animationChoice == .combo(.shake), "Motion only reaches photos")
+    }
+}

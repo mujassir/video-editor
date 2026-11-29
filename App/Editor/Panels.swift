@@ -886,58 +886,67 @@ struct PhotoMotionPanel: View {
     private var clip: VideoClip? { model.project.clipIndex(clipID).map { model.project.clips[$0] } }
     private var anim: ClipAnimation { clip?.animation ?? ClipAnimation() }
     private var tabs: [Tab] { clip?.isStill == true ? Tab.allCases : [.entrance, .exit, .combo] }
-    private var motion: PhotoMotion { clip?.photoMotion ?? .none }
+    private var choice: AnimationChoice? { clip?.animationChoice }
+    @State private var scrolledID: String?
+
+    /// One tile in the single row (ANM-1). `id` doubles as the scroll target.
+    private struct Option: Identifiable {
+        let id: String
+        let tab: Tab?          // nil for None
+        let choice: AnimationChoice?
+    }
+
+    private var options: [Option] {
+        var list = [Option(id: "none", tab: nil, choice: nil)]
+        list += ClipEntrance.allCases.map { Option(id: "In.\($0.rawValue)", tab: .entrance, choice: .entrance($0)) }
+        list += ClipEntrance.allCases.map { Option(id: "Out.\($0.rawValue)", tab: .exit, choice: .exit($0)) }
+        list += ClipCombo.allCases.map { Option(id: "combo.\($0.rawValue)", tab: .combo, choice: .combo($0)) }
+        if tabs.contains(.motion) {
+            list += PhotoMotion.allCases.filter { $0 != .none }
+                .map { Option(id: "motion.\($0.rawValue)", tab: .motion, choice: .motion($0)) }
+        }
+        return list
+    }
+
+    private func firstID(_ t: Tab) -> String? { options.first { $0.tab == t }?.id }
+
+    /// Tabs only move the row (ANM-1); they never change the clip.
+    private var tabBinding: Binding<Tab> {
+        Binding(get: { tab }, set: { t in
+            tab = t
+            withAnimation(.easeOut(duration: 0.25)) { scrolledID = firstID(t) }
+        })
+    }
 
     var body: some View {
         PanelContainer(title: "Animate", onDone: { model.panel = nil }, swipeAnywhere: false) {
             VStack(spacing: 10) {
-                Picker("", selection: $tab) {
+                Picker("", selection: tabBinding) {
                     ForEach(tabs) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("animate.tabs")
-                ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                        switch tab {
-                        case .entrance, .exit:
-                            tile("None", "nosign", selected: (tab == .entrance ? anim.entrance : anim.exit) == nil,
-                                 id: "anim.\(tab.rawValue).none") { setEntrance(nil) }
-                            ForEach(ClipEntrance.allCases) { k in
-                                tile(k.displayName, k.systemImage,
-                                     selected: (tab == .entrance ? anim.entrance : anim.exit) == k,
-                                     id: "anim.\(tab.rawValue).\(k.rawValue)") { setEntrance(k) }
-                            }
-                        case .combo:
-                            tile("None", "nosign", selected: anim.combo == nil, id: "anim.combo.none") { setCombo(nil) }
-                            ForEach(ClipCombo.allCases) { k in
-                                tile(k.displayName, k.systemImage, selected: anim.combo == k,
-                                     id: "anim.combo.\(k.rawValue)") { setCombo(k) }
-                            }
-                        case .motion:
-                            ForEach(PhotoMotion.allCases) { m in
-                                tile(m.displayName, m.systemImage, selected: motion == m, id: "motion.\(m.rawValue)") { setMotion(m) }
-                            }
-                        }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 8) {
+                        ForEach(options) { o in optionTile(o).id(o.id) }
                     }
+                    .scrollTargetLayout()
                 }
-                .frame(maxHeight: 190)
-                if tab == .entrance || tab == .exit {
-                    LabeledSlider(title: "Length", value: Binding(
-                        get: { tab == .entrance ? anim.inDuration : anim.outDuration },
-                        set: { v in
-                            let out = tab == .exit
-                            model.editCoalescing("Animation length", key: "alen-\(tab.rawValue)-\(clipID)") { p in
-                                try? p.updateClip(clipID) { c in
-                                    var a = c.animation ?? ClipAnimation()
-                                    if out { a.outDuration = v } else { a.inDuration = v }
-                                    c.animation = a
-                                }
-                            }
-                        }), range: 0.2...3, format: { String(format: "%.1fs", $0) })
+                .scrollPosition(id: $scrolledID, anchor: .leading)
+                .frame(height: 92)
+                .accessibilityIdentifier("animate.row")
+                .onChange(of: scrolledID) { _, id in
+                    // Scrolling by hand moves the tab highlight to the type in view.
+                    guard let id, let t = options.first(where: { $0.id == id })?.tab ?? (id == "none" ? .entrance : nil),
+                          t != tab else { return }
+                    tab = t
                 }
+                .onAppear { scrollToSelection() }
+                if case .entrance = choice { lengthSlider(out: false) }
+                if case .exit = choice { lengthSlider(out: true) }
                 if model.project.clips.count > 1 {
                     Button { applyToAll() } label: {
-                        Label(tab == .motion ? "Apply to all photos" : "Apply to all clips", systemImage: "square.stack.3d.down.right")
+                        Label(isMotion ? "Apply to all photos" : "Apply to all clips", systemImage: "square.stack.3d.down.right")
                             .font(.subheadline.weight(.semibold))
                     }
                     .buttonStyle(.plain)
@@ -948,13 +957,66 @@ struct PhotoMotionPanel: View {
         }
     }
 
+    private var isMotion: Bool { if case .motion = choice { return true } else { return false } }
+
+    /// Opens on the selected option's tab, with that option in view.
+    private func scrollToSelection() {
+        guard let c = choice, let o = options.first(where: { $0.choice == c }), let t = o.tab else { return }
+        tab = t
+        scrolledID = o.id
+    }
+
+    private func lengthSlider(out: Bool) -> some View {
+        LabeledSlider(title: "Length", value: Binding(
+            get: { out ? anim.outDuration : anim.inDuration },
+            set: { v in
+                model.editCoalescing("Animation length", key: "alen-\(out)-\(clipID)") { p in
+                    try? p.updateClip(clipID) { c in
+                        var a = c.animation ?? ClipAnimation()
+                        if out { a.outDuration = v } else { a.inDuration = v }
+                        c.animation = a
+                    }
+                }
+            }), range: 0.2...3, format: { String(format: "%.1fs", $0) })
+    }
+
+    @ViewBuilder
+    private func optionTile(_ o: Option) -> some View {
+        let selected = o.choice == choice
+        let action = { select(o.choice) }
+        switch o.choice {
+        case nil:
+            tile("None", "nosign", selected: selected, id: "anim.none", action: action)
+        case .entrance(let k):
+            previewTile(k.displayName, selected: selected, id: "anim.In.\(k.rawValue)", action: action) {
+                ClipAnimationPreview(kind: .entrance(k, isExit: false))
+            }
+        case .exit(let k):
+            previewTile(k.displayName, selected: selected, id: "anim.Out.\(k.rawValue)", action: action) {
+                ClipAnimationPreview(kind: .entrance(k, isExit: true))
+            }
+        case .combo(let k):
+            previewTile(k.displayName, selected: selected, id: "anim.combo.\(k.rawValue)", action: action) {
+                ClipAnimationPreview(kind: .combo(k))
+            }
+        case .motion(let m):
+            // ANM-4: looping previews of the real camera move (not icons).
+            previewTile(m.displayName, selected: selected, id: "motion.\(m.rawValue)", action: action) {
+                PhotoMotionPreview(motion: m)
+            }
+        }
+    }
+
+    private static let tileWidth: CGFloat = 76
+
     private func tile(_ title: String, _ icon: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: icon).font(.system(size: 17, weight: .semibold))
+                    .frame(height: 56)
                 Text(title).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
             }
-            .frame(maxWidth: .infinity).padding(.vertical, 9)
+            .frame(width: Self.tileWidth).padding(.vertical, 6)
             .background(selected ? Theme.accent : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
             .foregroundStyle(.white)
         }
@@ -962,45 +1024,50 @@ struct PhotoMotionPanel: View {
         .accessibilityIdentifier(id)
     }
 
-    private func setEntrance(_ kind: ClipEntrance?) {
-        let out = tab == .exit
-        model.edit(out ? "Out animation" : "In animation") { p in
-            try p.updateClip(clipID) { c in
-                var a = c.animation ?? ClipAnimation()
-                if out { a.exit = kind } else { a.entrance = kind }
-                c.animation = a.isEmpty ? nil : a
+    private func previewTile<P: View>(_ title: String, selected: Bool, id: String, action: @escaping () -> Void,
+                                      @ViewBuilder preview: () -> P) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                preview()
+                    .frame(height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+                    }
+                Text(title).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
             }
+            .frame(width: Self.tileWidth - 8)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 6)
+            .background(selected ? Theme.accent : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+            .foregroundStyle(.white)
         }
-        preview(atEnd: out)
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func setCombo(_ kind: ClipCombo?) {
-        model.edit("Combo animation") { p in
-            try p.updateClip(clipID) { c in
-                var a = c.animation ?? ClipAnimation()
-                a.combo = kind
-                c.animation = a.isEmpty ? nil : a
-            }
+    /// ANM-6: one animation at a time; picking an option replaces the previous one.
+    private func select(_ c: AnimationChoice?) {
+        let label: String
+        switch c {
+        case .entrance: label = "In animation"
+        case .exit: label = "Out animation"
+        case .combo: label = "Combo animation"
+        case .motion: label = "Animate photo"
+        case nil: label = "No animation"
         }
-        preview(atEnd: false)
-    }
-
-    private func setMotion(_ m: PhotoMotion) {
-        model.edit("Animate photo") { try $0.setPhotoMotion(m, clipID: clipID) }
-        preview(atEnd: false)
+        model.edit(label) { try $0.setAnimation(c, clipID: clipID) }
+        if case .exit = c { preview(atEnd: true) } else if c != nil { preview(atEnd: false) }
     }
 
     private func applyToAll() {
-        if tab == .motion {
-            model.edit("Animate photos") { try $0.setPhotoMotion(motion, clipID: clipID, allPhotos: true) }
-            model.showToast("Applied to all photos", systemImage: "square.stack.3d.down.right")
-        } else {
-            let a = anim
-            model.edit("Animate all clips") { p in
-                for i in p.clips.indices { p.clips[i].animation = a.isEmpty ? nil : a }
-            }
-            model.showToast("Applied to all clips", systemImage: "square.stack.3d.down.right")
-        }
+        let c = choice
+        let motion = isMotion
+        model.edit(motion ? "Animate photos" : "Animate all clips") { try $0.setAnimation(c, clipID: clipID, allClips: true) }
+        model.showToast(motion ? "Applied to all photos" : "Applied to all clips", systemImage: "square.stack.3d.down.right")
     }
 
     /// Plays the part of the clip where the chosen animation happens.
