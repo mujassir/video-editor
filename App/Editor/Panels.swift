@@ -914,13 +914,14 @@ struct PhotoMotionPanel: View {
                                      id: "anim.combo.\(k.rawValue)") { setCombo(k) }
                             }
                         case .motion:
+                            // ANM-4: looping previews of the real camera move (not icons).
                             ForEach(PhotoMotion.allCases) { m in
-                                tile(m.displayName, m.systemImage, selected: motion == m, id: "motion.\(m.rawValue)") { setMotion(m) }
+                                motionTile(m, selected: motion == m) { setMotion(m) }
                             }
                         }
                     }
                 }
-                .frame(maxHeight: 190)
+                .frame(maxHeight: tab == .motion ? 220 : 190)
                 if tab == .entrance || tab == .exit {
                     LabeledSlider(title: "Length", value: Binding(
                         get: { tab == .entrance ? anim.inDuration : anim.outDuration },
@@ -960,6 +961,30 @@ struct PhotoMotionPanel: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
+    }
+
+    /// Motion tab tile: animated still showing the camera move, caption underneath.
+    private func motionTile(_ m: PhotoMotion, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                PhotoMotionPreview(motion: m)
+                    .frame(height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+                    }
+                Text(m.displayName).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 6)
+            .background(selected ? Theme.accent : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 10))
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("motion.\(m.rawValue)")
+        .accessibilityLabel(m.displayName)
     }
 
     private func setEntrance(_ kind: ClipEntrance?) {

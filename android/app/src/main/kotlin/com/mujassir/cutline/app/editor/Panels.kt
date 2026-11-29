@@ -496,9 +496,28 @@ private fun AnimatePanel(model: EditorModel, clipID: UUID? = null, textID: UUID?
                 "Combo" -> TileGrid(listOf<Pair<String, ClipCombo?>>("None" to null) + ClipCombo.entries.map { it.displayName to it }, anim.combo, "anim.combo") { k -> set(anim.copy(combo = k)) }
                 "Motion" -> {
                     val c = clip ?: return@Column
-                    TileGrid(PhotoMotion.entries.map { it.displayName to it }, c.photoMotion ?: PhotoMotion.NONE, "motion") { m ->
-                        model.edit("Motion") { it.settingPhotoMotion(m, c.id) }
-                        model.project.layout.entry(c.id)?.let { e -> model.seek(e.range.start); model.play() }
+                    // ANM-4: looping previews of the real camera move (not icons).
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PhotoMotion.entries.forEach { m ->
+                            val selected = (c.photoMotion ?: PhotoMotion.NONE) == m
+                            Column(
+                                Modifier
+                                    .width(76.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (selected) Palette.accent else Palette.surfaceRaised)
+                                    .clickable {
+                                        model.edit("Motion") { it.settingPhotoMotion(m, c.id) }
+                                        model.project.layout.entry(c.id)?.let { e -> model.seek(e.range.start); model.play() }
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                                    .testTag("motion.${m.name}"),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                PhotoMotionPreview(m, Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(6.dp)))
+                                Spacer(Modifier.height(4.dp))
+                                Text(m.displayName, color = Color.White, fontSize = 11.sp, maxLines = 1)
+                            }
+                        }
                     }
                     if (model.project.clips.count { it.kind == MediaKind.PHOTO } > 1) {
                         ChipButton("Apply to all photos") { model.edit("Motion") { it.settingPhotoMotion(c.photoMotion, c.id, allPhotos = true) }; model.showToast("Applied to all photos") }
