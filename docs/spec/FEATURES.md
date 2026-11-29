@@ -300,7 +300,7 @@ Noise reduction is **one setting for the whole video**, not per clip. It's in th
 
 ### ANM: Animate (clips and photos)
 
-- **ANM-1 Tabs:** **In · Out · Combo** for video clips, and **In · Out · Combo · Motion** for photos and freeze frames. In/Out/Combo tiles are icon + title with "None" first. **Motion** tiles show a looping preview of the camera move (same easing as playback) with the title under the preview — not a static icon.
+- **ANM-1 Tabs:** **In · Out · Combo** for video clips, and **In · Out · Combo · Motion** for photos and freeze frames. Every animation option tile shows a looping preview with the title under it, so the effect is visible before applying. "None" stays a plain tile. **Motion** previews use the same camera-move easing as playback.
 - **ANM-2 In / Out** (14 kinds):
   - Fade, Zoom In, Zoom Out, Slide ←, Slide →, Slide ↑, Slide ↓.
   - Rotate, Spin, Pop, Bounce, Drop, Blur, Swing.
