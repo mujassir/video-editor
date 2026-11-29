@@ -63,7 +63,7 @@ private fun PreviewCard(anim: com.mujassir.cutline.core.render.LayerAnimation, m
                     translationX = (anim.offset.x * w).toFloat()
                     translationY = (anim.offset.y * h).toFloat()
                     rotationZ = Math.toDegrees(anim.rotation).toFloat()
-                    alpha = anim.opacity
+                    alpha = anim.opacity.toFloat()
                     shadowElevation = 0f
                     clip = true
                     renderEffect = null
