@@ -32,8 +32,8 @@ Apple's message also listed these common issues to check: bugs and crashes on re
 | No trademarked app names in keywords | 2.3.7 | **Fixed.** Removed `tiktok`, `reels` and `shorts` |
 | No third-party app names in the description | 2.3.7 | **Fixed.** "share to WhatsApp, Instagram, TikTok…" became "share to your favourite apps, Messages and AirDrop" |
 | App Privacy answers published | 5.1.1 | **To do (you).** "Data Not Collected" is answered but not published. Click **Publish** on App Privacy |
-| Privacy policy URL works | 5.1.1 | OK (HTTP 200) |
-| Support URL works | 1.5 | OK (HTTP 200) |
+| Privacy policy URL works | 5.1.1 | OK — https://mujassir.com/cutnweld/privacy |
+| Support URL works | 1.5 | **Next build:** https://mujassir.com/cutnweld/support (must be live after site PR merge). Marketing: https://mujassir.com/cutnweld/ |
 | Content Rights | 5.2 | **Fixed.** Was not set. Now "does not contain, show or access third-party content" |
 | Age rating | 1.3 | OK. 4+ |
 | Permission prompts explain their use | 5.1.1 | OK. Photos, Photos (add) and Speech Recognition strings are clear and specific |

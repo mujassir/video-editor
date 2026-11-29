@@ -28,6 +28,8 @@ None. The app works the same in every region where it is available. Caption gene
 Not applicable. Cut & Weld ships with no music, video or other third-party content; it edits only media the user already has on the device.
 
 Permissions: Photos (import media and save exports) and Speech Recognition (captions). The app doesn't use the camera, microphone or location.
-Privacy policy: https://mujassir.github.io/video-editor/privacy.html
+Privacy policy: https://mujassir.com/cutnweld/privacy
+Support: https://mujassir.com/cutnweld/support
+Marketing: https://mujassir.com/cutnweld/
 
 ---
