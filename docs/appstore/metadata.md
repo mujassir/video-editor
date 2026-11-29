@@ -70,16 +70,18 @@ split,speed,subtitles,filters,transitions,reverse,reframe,montage,clip,vlog,slid
 
 No trademarked app names (Guideline 2.3.7): `tiktok`, `reels` and `shorts` were removed on 2026-11-25.
 
-### URLs
+### URLs (next build — set in App Store Connect)
 
 | Field | Value |
 |---|---|
-| Support URL | https://mujassir.com/cutnweld/ |
 | Marketing URL | https://mujassir.com/cutnweld/ |
-| Privacy Policy URL | https://mujassir.com/cutnweld/privacy/ |
-| Terms of Use URL | https://mujassir.com/cutnweld/terms/ |
+| Privacy Policy URL | https://mujassir.com/cutnweld/privacy |
+| Support URL | https://mujassir.com/cutnweld/support |
+| Terms of Use URL | https://mujassir.com/cutnweld/terms |
 
-Canonical pages live on mujassir.com (`docs/cutnweld/` in the mujassir/mujassir repo). The older `docs/appstore/site/` files on `gh-pages` can redirect or be retired once App Store Connect points at the new URLs.
+Canonical pages live on mujassir.com (`docs/cutnweld/` in the mujassir/mujassir repo). Trailing-slash redirects are fine. The older `docs/appstore/site/` files on `gh-pages` can redirect or be retired once App Store Connect points at these URLs.
+
+**Next-build checklist:** paste the three ASC fields (Marketing / Privacy / Support) exactly as above before submitting. Support page must be live on mujassir.com (merge the site PR that adds `/cutnweld/support`) before review.
 
 ### Copyright
 
