@@ -147,6 +147,7 @@ Set in App Store Connect on 2026-11-24: **147 countries or regions**. Not availa
 
 - Build **1.0.0 (1)** uploaded 2026-11-24 (had ITMS-91306: Metal shader source in the release build). **1.0.0 (2)** uploaded the same day with `MTL_ENABLE_DEBUG_INFO: NO` for Release, which fixes it.
 - Build **1.1.0 (5)** uploaded 2026-11-29: the single-row Animate panel with one animation per clip (`ANM-1`, `ANM-6`).
+- Build **1.1.0 (6)** uploaded 2026-12-01: App Store review ask after export (`ASK-1`…`ASK-5`).
 - Internal group **Internal Testers** with automatic distribution: every new build goes to its testers without review.
 - Not submitted for App Review.
 - To upload the next build, raise `CURRENT_PROJECT_VERSION` in `project.yml` first (build numbers must go up).
