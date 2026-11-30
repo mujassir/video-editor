@@ -921,3 +921,19 @@ Port `Tests/CutlineUITests/FeatureUITests.swift` scenario by scenario, using the
 2. Update **IMPLEMENTATION.md** if any algorithm, number or format changes.
 3. If the model changed: add the field as **optional** (§4.2 rule 3). Update `ProjectFileContractTests.sample()` and regenerate `project.sample.json` by deleting it and running the test.
 4. Implement it on iOS with tests, then port it to the other platforms against the same tests.
+
+---
+
+## 16. App Store review ask (ASK)
+
+Counts and flags are stored in `UserDefaults` on the device only (`appReview.openDays`, `appReview.exportCount`, `appReview.lastAskedVersion`, `appReview.feedbackProvided`).
+
+| Rule | Value |
+|---|---|
+| Open days required | more than 5 → `openDayCount >= 6` |
+| Exports required | more than 3 → `exportCount >= 4` |
+| Trigger | only after a successful export finishes (`ASK-1`) |
+| Same marketing version | if `lastAskedVersion == CFBundleShortVersionString`, don't ask |
+| Feedback | if `feedbackProvided`, never ask |
+
+Open days are local calendar days as `yyyy-MM-dd`. Each successful export increments the count by one. The soft ask (`ASK-2`) is an alert; **Rate** calls `AppStore.requestReview(in:)` and records the version; **Not really** sets `feedbackProvided` and opens `https://mujassir.com/cutnweld/support`.

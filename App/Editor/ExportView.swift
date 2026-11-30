@@ -5,6 +5,7 @@ import EditorKit
 struct ExportView: View {
     let model: EditorModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppReviewPrompt.self) private var reviews
     @State private var settings = ExportSettings()
     @State private var progress: Double?
     @State private var outputURL: URL?
@@ -17,6 +18,7 @@ struct ExportView: View {
     @State private var sharing: ShareItem?
 
     var body: some View {
+        @Bindable var reviews = reviews
         NavigationStack {
             VStack(spacing: 22) {
                 if let outputURL {
@@ -40,10 +42,17 @@ struct ExportView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .sheet(item: $sharing) { item in
+        .sheet(item: $sharing, onDismiss: { reviews.presentDeferredAskIfNeeded() }) { item in
             ActivityView(items: [item.url])
                 .presentationDetents([.medium, .large])
                 .ignoresSafeArea()
+        }
+        // ASK-2: soft ask only after a successful export when ASK-1 holds.
+        .alert("Enjoying Cut & Weld?", isPresented: $reviews.showsAsk) {
+            Button("Rate") { reviews.chooseRate() }
+            Button("Not really", role: .cancel) { reviews.chooseNotReally() }
+        } message: {
+            Text("A quick rating on the App Store helps a lot.")
         }
     }
 
@@ -179,6 +188,9 @@ struct ExportView: View {
                     sharing = ShareItem(url: url)
                 } else {
                     player?.play()
+                }
+                if !LaunchOptions.isUITesting {
+                    reviews.considerAfterExport(deferAsk: shareWhenDone)
                 }
             } catch {
                 self.error = "Export failed: \(error.localizedDescription)"

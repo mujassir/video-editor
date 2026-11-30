@@ -7,6 +7,7 @@ struct RootView: View {
     /// The editor was opened from New Project: show the Photos library straight away (LIB-1).
     @State private var startWithPhotos = false
     @State private var updates = UpdateChecker()
+    @State private var reviews = AppReviewPrompt()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -37,16 +38,20 @@ struct RootView: View {
                     }
             }
         }
+        .environment(reviews)
         .animation(.easeInOut(duration: 0.25), value: editor == nil)
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
         // App Store update check: at most once a day, on launch and when coming back to the app.
         .task {
             guard !LaunchOptions.isUITesting else { return }
+            reviews.recordOpen()
             await updates.check()
         }
         .onChange(of: scenePhase) { old, phase in
-            guard phase == .active, old == .background, !LaunchOptions.isUITesting else { return }
+            guard phase == .active, !LaunchOptions.isUITesting else { return }
+            reviews.recordOpen()
+            guard old == .background else { return }
             Task { await updates.check() }
         }
     }
