@@ -91,6 +91,19 @@ Canonical pages live on mujassir.com (`docs/cutnweld/` in the mujassir/mujassir 
 
 Not shown for the first version.
 
+## Version 1.1.0
+
+### What's New (paste into App Store Connect)
+
+Animate feels clearer, and Cut & Weld can tell you when an update is ready.
+
+• Animate panel: In, Out, Combo and Motion in one scrolling row, with live previews of your clip
+• One animation at a time on each clip
+• Motion options loop a preview on the selected photo
+• Optional in-app notice when a newer Cut & Weld is on the App Store
+
+Build to submit after the current version is approved: **1.1.0 (6)** (TestFlight uploaded 2026-12-01). See the GitHub issue for the App Review follow-up.
+
 ## App Privacy
 
 Answer **"No, we do not collect data from this app."** That gives the "Data Not Collected" label. It's accurate: the only network code is the App Store update check (app ID and country code, no user data), and there are no analytics or third-party SDKs (AGENTS.md rule 4), and `App/PrivacyInfo.xcprivacy` declares no tracking and no collected data.
