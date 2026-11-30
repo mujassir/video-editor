@@ -525,6 +525,23 @@ Noise reduction is **one setting for the whole video**, not per clip. It's in th
 
 ---
 
+## 16. App Store review ask (ASK)
+
+Ask for an App Store rating only after a successful export, and only when the person has used the app enough.
+
+- **ASK-1 When:** after a **successful video export** finishes, and only when both are true:
+  - the app has been opened on **more than `5` different calendar days** (local days)
+  - **more than `3` videos** have been exported successfully
+  Opening the app alone never triggers the ask. If the export count was already over three and the open-day count crosses five later, wait for the next successful export.
+- **ASK-2 Soft ask:** an alert titled "Enjoying Cut & Weld?" with **Rate** and **Not really**.
+  - **Rate** requests Apple's in-app App Store rating prompt.
+  - **Not really** opens the support page and counts as feedback (`ASK-4`).
+- **ASK-3 Once per version:** after Rate is chosen, don't ask again while the marketing version (`CFBundleShortVersionString`) is the same. A new version may ask again if `ASK-1` still holds and feedback was never given.
+- **ASK-4 Feedback forever:** if the person chooses Not really, never ask again on any version.
+- **ASK-5 On device:** open-day and export counts stay on the device. UI tests and demos (`-sampleMedia`) never show the ask.
+
+---
+
 ## Platform parity
 
 Keep this table current. ✅ = done, 🟡 = partly or differently (explain), ⬜ = not started, ⛔ = not possible on that platform (explain).
@@ -545,6 +562,7 @@ Keep this table current. ✅ = done, 🟡 = partly or differently (explain), ⬜
 | Music MUS | ✅ | 🟡 | ⬜ | ⬜ | Audio Tracks / From Video / Recent / Cut / Start Here / Duck / Repeat; sample tracks in tests |
 | Captions CAP | ✅ | 🟡 | ⬜ | ⬜ | CAP-1 Generate: demo words in sample mode; speech mix + on-device availability gate (FEATURES messages). File STT (whisper.cpp) still to bundle |
 | Export EXP | ✅ | 🟡 | ⬜ | ⬜ | Media3 Transformer + estimate/share; device-only encoding |
+| App Store review ASK | ✅ | ⬜ | ⬜ | ⬜ | Soft ask after export when open days > 5 and exports > 3; once per version; feedback forever |
 | Layouts LAY-1…8 | ✅ iPad | 🟡 | ⬜ | ⬜ | Phone portrait + Expanded (≥840 dp) sidebar; Robolectric covers both |
 
 ---
