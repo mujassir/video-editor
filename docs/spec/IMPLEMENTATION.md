@@ -936,4 +936,19 @@ Counts and flags are stored in `UserDefaults` on the device only (`appReview.ope
 | Same marketing version | if `lastAskedVersion == CFBundleShortVersionString`, don't ask |
 | Feedback | if `feedbackProvided`, never ask |
 
-Open days are local calendar days as `yyyy-MM-dd`. Each successful export increments the count by one. The soft ask (`ASK-2`) is an alert; **Rate** calls `AppStore.requestReview(in:)` and records the version; **Not really** sets `feedbackProvided` and opens `https://mujassir.com/cutnweld/support`.
+Open days are local calendar days as `yyyy-MM-dd`. Each successful export increments the count by one. When eligible, the app calls `AppStore.requestReview(in:)` directly (`ASK-2`, no custom alert) and records the version in `lastAskedVersion`. After "Export & Share" the request waits until the share sheet closes. `feedbackProvided` is only read: TestFlight build 1.1.0 (6) set it from the removed "Not really" button, and it still stops future asks.
+
+---
+
+## 17. What's New (WHN)
+
+The release list and the decision live in `EditorKit/WhatsNew.swift`; the sheet is `App/WhatsNewView.swift`.
+
+| Rule | Value |
+|---|---|
+| Stored key | `whatsNew.lastSeenVersion` in `UserDefaults` |
+| Show when | `lastSeen != current`, the current version has features, and the device is an update (`lastSeen != nil`, or earlier use) |
+| Earlier use (pre-1.1.0) | at least one project, or `updateChecker.lastCheck` is set |
+| New install | record `current` quietly, show nothing |
+| Closing | Continue records `current` |
+| Order | shown before the App Store update alert, which waits until the sheet closes |

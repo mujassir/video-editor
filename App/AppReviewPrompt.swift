@@ -4,34 +4,33 @@ import StoreKit
 import UIKit
 import EditorKit
 
-/// Tracks open days and exports, then offers an App Store rating ask (`ASK-*`).
+/// Tracks open days and exports, then requests Apple's App Store rating prompt (`ASK-*`).
+///
+/// Uses the system prompt directly, with no custom alert before it (`ASK-2`,
+/// App Review Guideline 5.6.1). Asked at most once per version.
 @Observable
 @MainActor
 final class AppReviewPrompt {
-    static let supportURL = URL(string: "https://mujassir.com/cutnweld/support")!
-
     private enum Key {
         static let openDays = "appReview.openDays"
         static let exportCount = "appReview.exportCount"
         static let lastAskedVersion = "appReview.lastAskedVersion"
+        /// Set by TestFlight 1.1.0 (6) when "Not really" was chosen on the old alert; still honoured (`ASK-4`).
         static let feedbackProvided = "appReview.feedbackProvided"
     }
 
     private let defaults: UserDefaults
     private let calendar: Calendar
     private let currentVersion: String
-    private let requestReview: (UIWindowScene) -> Void
-    private let openURL: (URL) -> Void
+    private let requestReview: () -> Void
 
     private(set) var openDays: Set<String>
     private(set) var exportCount: Int
     private(set) var feedbackProvided: Bool
     private(set) var lastAskedVersion: String?
 
-    /// Soft ask alert (`ASK-2`).
-    var showsAsk = false
-    /// Set when an ask is due but the share sheet is open; shown when that sheet closes.
-    private var pendingAsk = false
+    /// Set when an ask is due but the share sheet is open; requested when that sheet closes.
+    private(set) var pendingAsk = false
 
     var openDayCount: Int { openDays.count }
 
@@ -39,20 +38,21 @@ final class AppReviewPrompt {
         defaults: UserDefaults = .standard,
         calendar: Calendar = .current,
         currentVersion: String? = nil,
-        requestReview: @escaping (UIWindowScene) -> Void = { scene in
-            AppStore.requestReview(in: scene)
-        },
-        openURL: @escaping (URL) -> Void = { url in
-            UIApplication.shared.open(url)
-        }
+        requestReview: (() -> Void)? = nil
     ) {
         self.defaults = defaults
         self.calendar = calendar
         self.currentVersion = currentVersion
             ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
             ?? "0"
-        self.requestReview = requestReview
-        self.openURL = openURL
+        self.requestReview = requestReview ?? {
+            let scenes = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+            guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
+                return
+            }
+            AppStore.requestReview(in: scene)
+        }
         openDays = Set(defaults.stringArray(forKey: Key.openDays) ?? [])
         exportCount = defaults.integer(forKey: Key.exportCount)
         feedbackProvided = defaults.bool(forKey: Key.feedbackProvided)
@@ -73,61 +73,41 @@ final class AppReviewPrompt {
         defaults.set(exportCount, forKey: Key.exportCount)
     }
 
-    /// After a successful export: bump the count, then show the soft ask when eligible.
-    /// Pass `deferAsk: true` when the share sheet is about to open so the alert waits.
+    /// After a successful export: bump the count, then request the system prompt when eligible.
+    /// Pass `deferAsk: true` when the share sheet is about to open so the request waits for it.
     func considerAfterExport(deferAsk: Bool = false) {
         recordExport()
-        guard AppStoreReviewEligibility.shouldAsk(
-            openDayCount: openDayCount,
-            exportCount: exportCount,
-            feedbackProvided: feedbackProvided,
-            lastAskedVersion: lastAskedVersion,
-            currentVersion: currentVersion
-        ) else { return }
+        guard isEligibleNow else { return }
         if deferAsk {
             pendingAsk = true
         } else {
-            showsAsk = true
+            askNow()
         }
     }
 
-    /// Shows a deferred soft ask once the share sheet has closed.
+    /// Requests a deferred prompt once the share sheet has closed.
     func presentDeferredAskIfNeeded() {
         guard pendingAsk else { return }
         pendingAsk = false
-        guard AppStoreReviewEligibility.shouldAsk(
+        guard isEligibleNow else { return }
+        askNow()
+    }
+
+    private var isEligibleNow: Bool {
+        AppStoreReviewEligibility.shouldAsk(
             openDayCount: openDayCount,
             exportCount: exportCount,
             feedbackProvided: feedbackProvided,
             lastAskedVersion: lastAskedVersion,
             currentVersion: currentVersion
-        ) else { return }
-        showsAsk = true
+        )
     }
 
-    /// Rate → system prompt, once this version (`ASK-2`, `ASK-3`).
-    func chooseRate() {
-        showsAsk = false
-        presentSystemReview()
+    /// System prompt, then this version counts as asked (`ASK-2`, `ASK-3`).
+    private func askNow() {
         lastAskedVersion = currentVersion
         defaults.set(currentVersion, forKey: Key.lastAskedVersion)
-    }
-
-    /// Not really → support page, never ask again (`ASK-2`, `ASK-4`).
-    func chooseNotReally() {
-        showsAsk = false
-        feedbackProvided = true
-        defaults.set(true, forKey: Key.feedbackProvided)
-        openURL(Self.supportURL)
-    }
-
-    private func presentSystemReview() {
-        let scenes = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
-            return
-        }
-        requestReview(scene)
+        requestReview()
     }
 
     static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {

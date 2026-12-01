@@ -8,7 +8,13 @@ struct RootView: View {
     @State private var startWithPhotos = false
     @State private var updates = UpdateChecker()
     @State private var reviews = AppReviewPrompt()
+    /// WHN-1: the What's New sheet for this version, shown once after an update.
+    @State private var showsWhatsNew = false
     @Environment(\.scenePhase) private var scenePhase
+
+    private var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
 
     var body: some View {
         ZStack {
@@ -45,8 +51,23 @@ struct RootView: View {
         // App Store update check: at most once a day, on launch and when coming back to the app.
         .task {
             guard !LaunchOptions.isUITesting else { return }
+            // WHN-2: earlier versions recorded no last-seen version, so look for their data.
+            let earlierUse = !app.store.listProjects().isEmpty
+                || UserDefaults.standard.object(forKey: "updateChecker.lastCheck") != nil
             reviews.recordOpen()
-            await updates.check()
+            if WhatsNew.shouldShow(current: currentVersion, earlierUse: earlierUse) {
+                showsWhatsNew = true    // WHN-4: the update check waits until the sheet closes
+            } else {
+                await updates.check()
+            }
+        }
+        .sheet(isPresented: $showsWhatsNew) {
+            WhatsNewView(version: currentVersion,
+                         features: WhatsNew.releases[currentVersion] ?? []) {
+                WhatsNew.markSeen(currentVersion)
+                showsWhatsNew = false
+                Task { await updates.check() }
+            }
         }
         .onChange(of: scenePhase) { old, phase in
             guard phase == .active, !LaunchOptions.isUITesting else { return }

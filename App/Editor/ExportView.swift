@@ -18,7 +18,6 @@ struct ExportView: View {
     @State private var sharing: ShareItem?
 
     var body: some View {
-        @Bindable var reviews = reviews
         NavigationStack {
             VStack(spacing: 22) {
                 if let outputURL {
@@ -46,13 +45,6 @@ struct ExportView: View {
             ActivityView(items: [item.url])
                 .presentationDetents([.medium, .large])
                 .ignoresSafeArea()
-        }
-        // ASK-2: soft ask only after a successful export when ASK-1 holds.
-        .alert("Enjoying Cut & Weld?", isPresented: $reviews.showsAsk) {
-            Button("Rate") { reviews.chooseRate() }
-            Button("Not really", role: .cancel) { reviews.chooseNotReally() }
-        } message: {
-            Text("A quick rating on the App Store helps a lot.")
         }
     }
 

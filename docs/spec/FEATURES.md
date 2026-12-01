@@ -533,12 +533,22 @@ Ask for an App Store rating only after a successful export, and only when the pe
   - the app has been opened on **more than `5` different calendar days** (local days)
   - **more than `3` videos** have been exported successfully
   Opening the app alone never triggers the ask. If the export count was already over three and the open-day count crosses five later, wait for the next successful export.
-- **ASK-2 Soft ask:** an alert titled "Enjoying Cut & Weld?" with **Rate** and **Not really**.
-  - **Rate** requests Apple's in-app App Store rating prompt.
-  - **Not really** opens the support page and counts as feedback (`ASK-4`).
-- **ASK-3 Once per version:** after Rate is chosen, don't ask again while the marketing version (`CFBundleShortVersionString`) is the same. A new version may ask again if `ASK-1` still holds and feedback was never given.
-- **ASK-4 Feedback forever:** if the person chooses Not really, never ask again on any version.
+- **ASK-2 System prompt only:** request Apple's in-app rating prompt (`AppStore.requestReview`) directly. No custom "Enjoying Cut & Weld?" alert or other pre-prompt before it: that is review-gating under App Review Guideline 5.6.1. If the share sheet opens after the export ("Export & Share"), wait until it closes. iOS decides whether the prompt actually appears and limits it to three times a year.
+- **ASK-3 Once per version:** once the prompt has been requested, don't ask again while the marketing version (`CFBundleShortVersionString`) is the same. A new version may ask again if `ASK-1` still holds.
+- **ASK-4 Feedback forever:** if feedback was recorded on this device (TestFlight build 1.1.0 (6) recorded it when someone chose "Not really" on the old alert), never ask again on any version.
 - **ASK-5 On device:** open-day and export counts stay on the device. UI tests and demos (`-sampleMedia`) never show the ask.
+
+---
+
+## 17. What's New (WHN)
+
+Tell people what changed the first time an updated Cut & Weld opens.
+
+- **WHN-1 When:** on the projects screen, the first launch of a marketing version (`CFBundleShortVersionString`) that has an entry in the release list, and only for an **update**. New installs never see it; they just remember the version.
+- **WHN-2 Update detection:** an update is a device with a recorded last-seen version different from the current one, or, for versions before 1.1.0 (which recorded none), signs of earlier use: at least one project, or an earlier App Store update check.
+- **WHN-3 Sheet:** title "What's New in Cut & Weld", the version, one row per feature (symbol, title, one-line detail), and a **Continue** button. It can't be swiped away. Closing it records the version, so it shows once.
+- **WHN-4 Order:** What's New comes first; the App Store update alert waits until it is closed. UI tests and demos (`-sampleMedia`) never show it.
+- **WHN-5 Content:** a version with no entry shows nothing. Keep the entries short and customer-facing, matching the App Store What's New text.
 
 ---
 
@@ -562,7 +572,8 @@ Keep this table current. ✅ = done, 🟡 = partly or differently (explain), ⬜
 | Music MUS | ✅ | 🟡 | ⬜ | ⬜ | Audio Tracks / From Video / Recent / Cut / Start Here / Duck / Repeat; sample tracks in tests |
 | Captions CAP | ✅ | 🟡 | ⬜ | ⬜ | CAP-1 Generate: demo words in sample mode; speech mix + on-device availability gate (FEATURES messages). File STT (whisper.cpp) still to bundle |
 | Export EXP | ✅ | 🟡 | ⬜ | ⬜ | Media3 Transformer + estimate/share; device-only encoding |
-| App Store review ASK | ✅ | ⬜ | ⬜ | ⬜ | Soft ask after export when open days > 5 and exports > 3; once per version; feedback forever |
+| App Store review ASK | ✅ | ⬜ | ⬜ | ⬜ | System prompt only, after export when open days > 5 and exports > 3; once per version; feedback forever |
+| What's New WHN | ✅ | ⬜ | ⬜ | ⬜ | One-time sheet after an update; new installs skip it |
 | Layouts LAY-1…8 | ✅ iPad | 🟡 | ⬜ | ⬜ | Phone portrait + Expanded (≥840 dp) sidebar; Robolectric covers both |
 
 ---
