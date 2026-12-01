@@ -51,8 +51,11 @@ final class AppModel {
     }
 }
 
-/// UI-test / demo hooks driven by launch arguments.
+/// UI-test / demo hooks driven by launch arguments. Debug builds only: in Release (TestFlight and
+/// the App Store) every option is off and none of the flag names are in the binary, so the shipped
+/// app has no hidden modes (App Review guideline 5.6).
 enum LaunchOptions {
+#if DEBUG
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
     /// Start from an empty library.
     static var resetLibrary: Bool { arguments.contains("-resetLibrary") }
@@ -67,4 +70,12 @@ enum LaunchOptions {
     static var disableAnimations: Bool { arguments.contains("-noAnimations") }
     /// UI tests: give the sample project a few captions (the simulator can't transcribe speech).
     static var sampleCaptions: Bool { arguments.contains("-sampleCaptions") }
+#else
+    static let resetLibrary = false
+    static let useSampleMedia = false
+    static let demoMediaFolder: URL? = nil
+    static let isUITesting = false
+    static let disableAnimations = false
+    static let sampleCaptions = false
+#endif
 }

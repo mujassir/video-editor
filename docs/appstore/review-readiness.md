@@ -23,6 +23,7 @@ Apple's message also listed these common issues to check: bugs and crashes on re
 
 | Area | Guideline | Status |
 |---|---|---|
+| No hidden modes in the shipped binary | 5.6 | **Fixed** (after the 1.0.0 (2) rejection on 2026-12-01). The UI-test launch flags (`-sampleMedia`, `-demoMedia`, `-resetLibrary`, `-sampleCaptions`, `-noAnimations`) are compiled into Debug only; Release has none of them |
 | Review notes answer all six 2.1 points | 2.1 | **Done.** In App Store Connect, from `review-notes.md` |
 | Screen recording on a real device, attached | 2.1 | **To do (you).** See below |
 | Build tested on real iPhone and iPad | 2.1 | **To do (you).** Use TestFlight build 1.0.0 (2) |
