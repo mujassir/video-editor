@@ -181,8 +181,10 @@ A full-screen sheet; see `EXP-*`.
 - **PRV-3 Animations only while playing:** animations play only during playback and export. This covers In/Out/Combo, photo motion and text animations. Paused or scrubbing, clips and text are shown at rest, so edits can be judged. Transitions always show.
 - **PRV-4 Clean frame:** opening Filters, Adjust, Crop, Cutout, Speed or Duration moves the playhead to a frame of the selected clip where no animation, transition or fade is active. It stays put if it's already on such a frame.
 - **PRV-5 Panels preview their effect:** choosing an animation or transition plays the part of the clip where it happens:
-  - **In animation:** plays from the start of the clip.
-  - **Out animation:** plays the last `1.5 s`.
+  - **Photos and freeze frames:** any animation plays the whole clip, from its start.
+  - **In, Combo or Motion on a video:** plays from the start of the clip.
+  - **Out animation on a video:** plays the last `1.5 s`.
+  - An animation preview starts once the preview shows the new choice (so it's seen from the start), and pauses at the end of the clip.
   - **Transition:** plays from `0.4 s` before the transition.
 - **PRV-6 Drag text on the preview:** drag the selected text to place it anywhere. This sets the text's position to Custom (`TXT-5`).
 

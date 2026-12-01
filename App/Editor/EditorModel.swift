@@ -103,6 +103,9 @@ final class EditorModel {
     private var rebuildTask: Task<Void, Never>?
     private var timeObserver: Any?
     private var builtRevision = -1
+    /// PRV-5: a part of the timeline to play once the preview shows the latest edit.
+    private var pendingPreview: MediaTimeRange?
+    private var previewStopObserver: Any?
     private var toastTask: Task<Void, Never>?
 
     init(project: Project, store: ProjectStore) {
@@ -202,6 +205,7 @@ final class EditorModel {
             Task { try? await Task.sleep(for: .seconds(1.5)); self.holdFrame = nil }
             builtRevision = revision
             previewReady = true
+            if revision == session.revision { startPendingPreview() }
         } catch {
             lastError = "Preview failed: \(error.localizedDescription)"
         }
@@ -227,6 +231,7 @@ final class EditorModel {
     var debugRate: Float = 0
 
     func togglePlay() {
+        clearPreviewStop()
         if player.rate != 0 {
             player.pause()
             isPlaying = false
@@ -246,8 +251,40 @@ final class EditorModel {
     }
 
     func pause() {
+        clearPreviewStop()
         player.pause()
         isPlaying = false
+    }
+
+    /// PRV-5: plays `range` and pauses at its end. Waits until the preview has been rebuilt with the
+    /// latest edit, so the change is seen from the very start of the range.
+    func playPreview(_ range: MediaTimeRange) {
+        pause()
+        seek(to: range.start)
+        pendingPreview = range
+        if builtRevision == session.revision { startPendingPreview() }
+    }
+
+    private func startPendingPreview() {
+        guard let range = pendingPreview else { return }
+        pendingPreview = nil
+        seek(to: range.start)
+        // Stop one frame early so the clip's own last frame stays up, not the next clip's first.
+        let stop = max(range.start, range.end - MediaTime(seconds: 1.0 / 30.0))
+        previewStopObserver = player.addBoundaryTimeObserver(forTimes: [NSValue(time: stop.cmTime)], queue: .main) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.pause()
+                self.seek(to: stop)
+            }
+        }
+        play()
+    }
+
+    private func clearPreviewStop() {
+        pendingPreview = nil
+        if let o = previewStopObserver { player.removeTimeObserver(o) }
+        previewStopObserver = nil
     }
 
     func seek(to time: MediaTime, exact: Bool = true) {

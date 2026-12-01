@@ -1078,7 +1078,7 @@ struct PhotoMotionPanel: View {
         case nil: label = "No animation"
         }
         model.edit(label) { try $0.setAnimation(c, clipID: clipID) }
-        if case .exit = c { preview(atEnd: true) } else if c != nil { preview(atEnd: false) }
+        if c != nil { preview(atEnd: { if case .exit = c { return true } else { return false } }()) }
     }
 
     private func applyToAll() {
@@ -1089,11 +1089,13 @@ struct PhotoMotionPanel: View {
     }
 
     /// Plays the part of the clip where the chosen animation happens.
+    /// PRV-5: photos and freeze frames play whole; on videos, In/Combo play from the start and
+    /// Out the last 1.5 s. Either way playback pauses at the end of the clip.
     private func preview(atEnd: Bool) {
         guard let entry = model.project.layout.entry(for: clipID) else { return }
         let lead = MediaTime(seconds: min(1.5, entry.range.duration.seconds))
-        model.seek(to: atEnd ? max(entry.range.start, entry.range.end - lead) : entry.range.start)
-        model.play()
+        let start = atEnd && clip?.isStill != true ? max(entry.range.start, entry.range.end - lead) : entry.range.start
+        model.playPreview(MediaTimeRange(start: start, end: entry.range.end))
     }
 }
 
