@@ -270,6 +270,17 @@ public struct ClipAnimation: Codable, Hashable, Sendable {
     public var outDuration: Double = 0.6
     public init() {}
     public var isEmpty: Bool { entrance == nil && exit == nil && combo == nil }
+
+    /// ANM-2: the longest an In or Out can play in a clip of `duration` seconds. A lone In or Out
+    /// may use the whole clip; older projects with both keep half each so they never overlap.
+    public func lengthLimit(clipDuration duration: Double) -> Double {
+        entrance != nil && exit != nil ? duration / 2 : duration
+    }
+
+    /// ANM-2: default In/Out length for a photo or freeze frame: its duration, at most 3 s.
+    public static func stillDefaultLength(clipDuration duration: Double) -> Double {
+        min(3, max(0.2, duration))
+    }
 }
 
 /// ANM-6: the one animation a clip has, picked in the Animate panel's single row.

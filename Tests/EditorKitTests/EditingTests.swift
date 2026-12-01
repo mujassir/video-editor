@@ -1154,3 +1154,49 @@ struct OneAnimationTests {
         #expect(p.clips[0].animationChoice == .combo(.shake), "Motion only reaches photos")
     }
 }
+
+@Suite("Animate: In/Out length")
+struct AnimationLengthTests {
+    private func photoProject(seconds: Double) throws -> Project {
+        var p = makeProject([4])
+        p.appendClip(for: MediaItem(kind: .photo, fileName: "p.jpg", naturalSize: CGSize(width: 10, height: 10),
+                                    duration: .zero, hasAudio: false))
+        try p.setStillDuration(s(seconds), clipID: p.clips[1].id)
+        return p
+    }
+
+    @Test func ANM2_photoDefaultsToItsDurationUpTo3s() throws {
+        var p = try photoProject(seconds: 2)
+        try p.setAnimation(.entrance(.fade), clipID: p.clips[1].id)
+        #expect(p.clips[1].animation?.inDuration == 2)
+        var long = try photoProject(seconds: 8)
+        try long.setAnimation(.exit(.zoomIn), clipID: long.clips[1].id)
+        #expect(long.clips[1].animation?.outDuration == 3)
+    }
+
+    @Test func ANM2_videoKeepsTheStoredDefault() throws {
+        var p = try photoProject(seconds: 2)
+        try p.setAnimation(.entrance(.fade), clipID: p.clips[0].id)
+        #expect(p.clips[0].animation?.inDuration == 0.6)
+    }
+
+    @Test func ANM2_switchingInAndOutKeepsTheLength() throws {
+        var p = try photoProject(seconds: 5)
+        let id = p.clips[1].id
+        try p.setAnimation(.entrance(.fade), clipID: id)
+        try p.updateClip(id) { $0.animation?.inDuration = 1.4 }
+        try p.setAnimation(.exit(.fade), clipID: id)
+        #expect(p.clips[1].animation?.outDuration == 1.4)
+    }
+
+    @Test func ANM2_loneInFillsTheClipButBothShareIt() {
+        var a = ClipAnimation()
+        a.entrance = .fade
+        a.inDuration = 3
+        #expect(a.lengthLimit(clipDuration: 3) == 3)
+        let mid = LayerGeometry.clipAnimation(a, local: 2.9, duration: 3)
+        #expect(mid.opacity < 1, "still animating near the end of a 3 s photo")
+        a.exit = .fade
+        #expect(a.lengthLimit(clipDuration: 3) == 1.5)
+    }
+}

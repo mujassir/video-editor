@@ -297,8 +297,9 @@ public enum LayerGeometry {
         if let combo = anim.combo {
             result = combine(result, self.combo(combo, seconds: local))
         }
-        // Keep In and Out from overlapping on short clips.
-        let inLen = min(anim.inDuration, duration / 2), outLen = min(anim.outDuration, duration / 2)
+        // ANM-2: a lone In or Out may fill the clip; with both, each takes at most half.
+        let limit = anim.lengthLimit(clipDuration: duration)
+        let inLen = min(anim.inDuration, limit), outLen = min(anim.outDuration, limit)
         if let kind = anim.entrance, inLen > 0, local < inLen {
             result = combine(result, entrance(kind, progress: local / inLen))
         }

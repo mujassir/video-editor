@@ -311,7 +311,10 @@ Noise reduction is **one setting for the whole video**, not per clip. It's in th
   - Fade, Zoom In, Zoom Out, Slide ←, Slide →, Slide ↑, Slide ↓.
   - Rotate, Spin, Pop, Bounce, Drop, Blur, Swing.
   - Out plays the same animation backwards.
-  - **Length:** a slider from `0.2 s` to `3 s`, default `0.6 s`. In and Out each take at most half the clip, so they never overlap.
+  - **Length:** a slider from `0.2 s` to `3 s` (never past the clip's length).
+    - Default `0.6 s` for video clips. For photos and freeze frames, the first In or Out lasts as long as the photo, at most `3 s`.
+    - Switching between In and Out keeps the length.
+    - A lone In or Out may fill the whole clip. Older projects with both In and Out keep each to at most half the clip, so they never overlap.
 - **ANM-3 Combo** loops for the whole clip (8 kinds): Pulse, Heartbeat, Shake, Wobble, Swing, Float, Rock, Spin.
 - **ANM-4 Motion** (photos and freeze frames): None, Zoom In, Zoom Out, Pan Left, Pan Right, Pan Up, Pan Down, Ken Burns. The camera move is eased and never shows the photo's edges when it fills the canvas. Each option’s tile loops the selected photo with that move (see `ANM-1`), so the choice is obvious before applying.
 - **ANM-5 Apply to all:** shown when there's more than one clip.

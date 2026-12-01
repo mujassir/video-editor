@@ -63,8 +63,9 @@ final class EditorModel {
         var restStart = entry.overlapIn.seconds
         var restEnd = duration - entry.overlapOut.seconds
         if let anim = clip.animation {
-            if anim.entrance != nil { restStart = max(restStart, min(anim.inDuration, duration / 2)) }
-            if anim.exit != nil { restEnd = min(restEnd, duration - min(anim.outDuration, duration / 2)) }
+            let limit = anim.lengthLimit(clipDuration: duration)
+            if anim.entrance != nil { restStart = max(restStart, min(anim.inDuration, limit)) }
+            if anim.exit != nil { restEnd = min(restEnd, duration - min(anim.outDuration, limit)) }
         }
         let local = restEnd > restStart ? (restStart + restEnd) / 2 : duration / 2
         let target = entry.range.start + MediaTime(seconds: local)

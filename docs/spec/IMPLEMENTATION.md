@@ -575,7 +575,7 @@ The filter thumbnails in the panel run the same function on the CPU over a 120 p
 
 **Putting a clip's animation together** at local time `L` in a clip of length `D`:
 1. Start with the combo.
-2. `inLen = min(inDuration, D/2)` and `outLen = min(outDuration, D/2)`.
+2. `limit = D/2` if the clip has both an In and an Out (older projects), otherwise `D`. `inLen = min(inDuration, limit)` and `outLen = min(outDuration, limit)`. When an In or Out is picked (`ANM-6`), its length is the previous In or Out length if the clip had one; otherwise, on a photo or freeze frame, `min(3, max(0.2, D))`; otherwise the stored value (default `0.6`).
 3. If `L < inLen`, combine `entrance(L / inLen)`.
 4. If `L > D − outLen`, combine the exit, `entrance((D − L) / outLen)`.
 5. The transition animation is combined last.
@@ -857,8 +857,8 @@ Used by beat sync. The settings:
   - **Swipe down:** measure the drag in **screen** coordinates. The panel is offset by the drag, so a drag measured in the panel's own coordinates cancels itself out and never reaches the threshold (this was a real iOS bug). Close at `> 30 pt`, or a predicted end `> 80 pt`, and only when the drag is mostly vertical (`dy > |dx|`).
 - **Toolbar visibility:** with no content (`Project.duration == 0`), the main toolbar shows only Intro and Outro, and Export is hidden. Captions also needs a video clip (`Project.hasVideoClips`: a clip with `kind == video` that isn't a still). Undo and Redo show only when they can act.
 - **Clean frame (PRV-4):**
-  - `restStart = overlapIn`, raised to `min(inDuration, D/2)` if the clip has an In animation.
-  - `restEnd = D − overlapOut`, lowered to `D − min(outDuration, D/2)` if it has an Out animation.
+  - `restStart = overlapIn`, raised to `min(inDuration, limit)` if the clip has an In animation (`limit` as in §8.5).
+  - `restEnd = D − overlapOut`, lowered to `D − min(outDuration, limit)` if it has an Out animation.
   - Seek to the midpoint, unless the playhead is already in `[restStart, max(restStart, restEnd)]`.
 - **Trimming from the timeline:** when the drag starts, keep a copy of the project. On every move, apply `trim` with the **total** drag distance to that copy, and coalesce it under the key `trim-<id>-<edge>`. Seek to the edge being dragged; for the trailing edge, `0.03 s` before it.
 - **Dragging text:** while the finger is down, draw the text at a live override position without rebuilding the preview. On release, commit `anchor = nil` and the new centre, then drop the override about `400 ms` later.

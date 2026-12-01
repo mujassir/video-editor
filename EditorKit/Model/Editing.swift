@@ -336,7 +336,21 @@ public extension Project {
     mutating func setAnimation(_ choice: AnimationChoice?, clipID: UUID, allClips: Bool = false) throws {
         guard let index = clipIndex(clipID) else { throw EditError.clipNotFound }
         func apply(_ i: Int) {
-            var a = clips[i].animation ?? ClipAnimation()
+            let previous = clips[i].animation
+            var a = previous ?? ClipAnimation()
+            // ANM-2: switching between In and Out keeps the length; a photo's first In or Out
+            // lasts as long as the photo, at most 3 s.
+            let carried: Double? = previous?.entrance != nil ? previous?.inDuration
+                : previous?.exit != nil ? previous?.outDuration : nil
+            let length = carried ?? (clips[i].isStill
+                ? ClipAnimation.stillDefaultLength(clipDuration: clips[i].timelineDuration.seconds) : nil)
+            if let length {
+                switch choice {
+                case .entrance: a.inDuration = length
+                case .exit: a.outDuration = length
+                default: break
+                }
+            }
             a.entrance = nil
             a.exit = nil
             a.combo = nil

@@ -981,9 +981,12 @@ struct PhotoMotionPanel: View {
         scrolledID = o.id
     }
 
+    /// ANM-2: up to 3 s, and never longer than the clip.
+    private var maxLength: Double { max(0.4, min(3, clip?.timelineDuration.seconds ?? 3)) }
+
     private func lengthSlider(out: Bool) -> some View {
         LabeledSlider(title: "Length", value: Binding(
-            get: { out ? anim.outDuration : anim.inDuration },
+            get: { min(maxLength, out ? anim.outDuration : anim.inDuration) },
             set: { v in
                 model.editCoalescing("Animation length", key: "alen-\(out)-\(clipID)") { p in
                     try? p.updateClip(clipID) { c in
@@ -992,7 +995,7 @@ struct PhotoMotionPanel: View {
                         c.animation = a
                     }
                 }
-            }), range: 0.2...3, format: { String(format: "%.1fs", $0) })
+            }), range: 0.2...maxLength, format: { String(format: "%.1fs", $0) })
     }
 
     @ViewBuilder
