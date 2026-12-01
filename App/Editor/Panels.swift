@@ -888,6 +888,9 @@ struct PhotoMotionPanel: View {
     private var tabs: [Tab] { clip?.isStill == true ? Tab.allCases : [.entrance, .exit, .combo] }
     private var choice: AnimationChoice? { clip?.animationChoice }
     @State private var scrolledID: String?
+    /// ANM-1: the clip's own frame, shared by every tile.
+    @State private var frame: CGImage?
+    private var aspect: Double { model.project.aspectRatio.value }
 
     /// One tile in the single row (ANM-1). `id` doubles as the scroll target.
     private struct Option: Identifiable {
@@ -942,6 +945,7 @@ struct PhotoMotionPanel: View {
                     tab = t
                 }
                 .onAppear { scrollToSelection() }
+                .task(id: clipID) { frame = await loadFrame() }
                 if case .entrance = choice { lengthSlider(out: false) }
                 if case .exit = choice { lengthSlider(out: true) }
                 if model.project.clips.count > 1 {
@@ -958,6 +962,17 @@ struct PhotoMotionPanel: View {
     }
 
     private var isMotion: Bool { if case .motion = choice { return true } else { return false } }
+
+    /// The photo, the frozen frame, or the middle frame of the video. Title cards have none.
+    private func loadFrame() async -> CGImage? {
+        guard let clip, clip.titleCard == nil, let media = model.project.mediaItem(clip.mediaID) else { return nil }
+        let url = model.resolver.url(for: media)
+        if media.kind == .photo {
+            return await Task.detached(priority: .userInitiated) { MediaImporter.loadImage(url, maxPixelSize: 320) }.value
+        }
+        let time = clip.sourceTime(atClipTime: MediaTime(seconds: clip.timelineDuration.seconds / 2))
+        return await model.thumbnails.thumbnails(url, times: [time], height: 320)[time]
+    }
 
     /// Opens on the selected option's tab, with that option in view.
     private func scrollToSelection() {
@@ -989,20 +1004,20 @@ struct PhotoMotionPanel: View {
             tile("None", "nosign", selected: selected, id: "anim.none", action: action)
         case .entrance(let k):
             previewTile(k.displayName, selected: selected, id: "anim.In.\(k.rawValue)", action: action) {
-                ClipAnimationPreview(kind: .entrance(k, isExit: false))
+                ClipAnimationPreview(kind: .entrance(k, isExit: false), image: frame, aspect: aspect)
             }
         case .exit(let k):
             previewTile(k.displayName, selected: selected, id: "anim.Out.\(k.rawValue)", action: action) {
-                ClipAnimationPreview(kind: .entrance(k, isExit: true))
+                ClipAnimationPreview(kind: .entrance(k, isExit: true), image: frame, aspect: aspect)
             }
         case .combo(let k):
             previewTile(k.displayName, selected: selected, id: "anim.combo.\(k.rawValue)", action: action) {
-                ClipAnimationPreview(kind: .combo(k))
+                ClipAnimationPreview(kind: .combo(k), image: frame, aspect: aspect)
             }
         case .motion(let m):
             // ANM-4: looping previews of the real camera move (not icons).
             previewTile(m.displayName, selected: selected, id: "motion.\(m.rawValue)", action: action) {
-                PhotoMotionPreview(motion: m)
+                PhotoMotionPreview(motion: m, image: frame, aspect: aspect)
             }
         }
     }

@@ -303,7 +303,9 @@ Noise reduction is **one setting for the whole video**, not per clip. It's in th
 - **ANM-1 Tabs:** **In · Out · Combo** for video clips, and **In · Out · Combo · Motion** for photos and freeze frames.
   - All options are in **one horizontal row**: None, then the In options, Out options, Combo options and (photos) Motion options, in that order.
   - A tab doesn't change the clip: tapping it scrolls the row so that type's first option is at the leading edge. Scrolling the row by hand moves the tab highlight to the type in view.
-  - Every animation option tile shows a looping preview with the title under it, so the effect is visible before applying. "None" stays a plain tile. **Motion** previews use the same camera-move easing as playback.
+  - Every animation option tile shows a looping preview with the title under it, so the effect is visible before applying. "None" stays a plain tile. Previews use the same animation curves as playback, and **Motion** previews the same camera-move easing.
+  - **The tiles play the selected clip:** each tile shows an outline of the canvas (the project's aspect ratio), and inside it a frame of the clip fills the canvas and moves. Photos use the photo, freeze frames the frozen frame, and videos the frame in the middle of the clip. One frame is loaded when the panel opens and all tiles share it.
+  - Until the frame is ready, or when there isn't one (title cards), the tiles show a drawn person in front of a sunset instead.
   - The **Length** slider shows only while an In or Out option is selected, and sets that one's length.
 - **ANM-2 In / Out** (14 kinds):
   - Fade, Zoom In, Zoom Out, Slide ←, Slide →, Slide ↑, Slide ↓.
@@ -311,7 +313,7 @@ Noise reduction is **one setting for the whole video**, not per clip. It's in th
   - Out plays the same animation backwards.
   - **Length:** a slider from `0.2 s` to `3 s`, default `0.6 s`. In and Out each take at most half the clip, so they never overlap.
 - **ANM-3 Combo** loops for the whole clip (8 kinds): Pulse, Heartbeat, Shake, Wobble, Swing, Float, Rock, Spin.
-- **ANM-4 Motion** (photos and freeze frames): None, Zoom In, Zoom Out, Pan Left, Pan Right, Pan Up, Pan Down, Ken Burns. The camera move is eased and never shows the photo's edges when it fills the canvas. Each option’s tile loops a small sample still with that move so the choice is obvious before applying.
+- **ANM-4 Motion** (photos and freeze frames): None, Zoom In, Zoom Out, Pan Left, Pan Right, Pan Up, Pan Down, Ken Burns. The camera move is eased and never shows the photo's edges when it fills the canvas. Each option’s tile loops the selected photo with that move (see `ANM-1`), so the choice is obvious before applying.
 - **ANM-5 Apply to all:** shown when there's more than one clip.
   - With an In/Out/Combo option selected (or None), "Apply to all clips" copies this clip's animation to every clip.
   - With a Motion option selected, "Apply to all photos" copies it to every photo.
@@ -563,7 +565,7 @@ Keep this table current. ✅ = done, 🟡 = partly or differently (explain), ⬜
 | Clip editing CLP, SPD, REV, FRZ | ✅ | 🟡 | ⬜ | ⬜ | Split / Voice / Speed (SPD-4 Apply to all + SPD-5 re-timing) / Reverse / Freeze / Duplicate / Delete. Reverse uses windowed MediaCodec re-encode (falls back to a prepared copy when no encoder) |
 | Denoise DNS | ✅ | 🟡 | ⬜ | ⬜ | DNS-1 panel + project-wide setting; §9.4 spectral NoiseReducer + JVM tests (hiss/tone/DNS-6); cleaned WAV as `nr2-…`; composition plays cleaned audio on a separate track |
 | Filters, Adjust, Crop FLT, ADJ, CRP | ✅ | 🟡 | ⬜ | ⬜ | Exact formulas in core; panels wired; golden maths table still missing |
-| Transitions and animation TRN, ANM | ✅ | 🟡 | ⬜ | ⬜ | Panels and model; ANM-4 Motion tiles loop a sample still (iOS + Android). ANM-1 single row and ANM-6 one animation at a time: iOS only, Android pending. Transitions render as split halves on Android (see CompositionBuilder) |
+| Transitions and animation TRN, ANM | ✅ | 🟡 | ⬜ | ⬜ | Panels and model; ANM-4 Motion tiles loop a sample still (iOS + Android). ANM-1 single row, tiles playing the selected clip, and ANM-6 one animation at a time: iOS only, Android pending. Transitions render as split halves on Android (see CompositionBuilder) |
 | Enhance ENH | ✅ | 🟡 | ⬜ | ⬜ | Pure maths AutoEnhance on device |
 | Cutout CUT | ✅ | 🟡 | ⬜ | ⬜ | CUT-1 panel + §10.4 soft-edge maths in compositor (Transparent / Blur / Colour). Interim FaceDetector / centre-prior mask until MediaPipe Selfie is bundled |
 | Reframe RFR | ✅ | 🟡 | ⬜ | ⬜ | FaceDetector path + classical local-contrast saliency fallback when no faces |
