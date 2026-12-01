@@ -102,7 +102,7 @@ Animate feels clearer, and Cut & Weld can tell you when an update is ready.
 • Motion options loop a preview on the selected photo
 • Optional in-app notice when a newer Cut & Weld is on the App Store
 
-Build to submit after the current version is approved: **1.1.0 (7)** (TestFlight uploaded 2026-12-01). Don't submit 1.1.0 (6): it shows a custom "Enjoying Cut & Weld?" alert before the rating sheet (review-gating, 5.6.1). See the GitHub issue for the App Review follow-up.
+Build to submit after the current version is approved: **1.1.0 (8)** (TestFlight uploaded 2026-12-01). It has everything in (7) plus the Animate changes. Don't submit 1.1.0 (6): it shows a custom "Enjoying Cut & Weld?" alert before the rating sheet (review-gating, 5.6.1). See the GitHub issue for the App Review follow-up.
 
 ## App Privacy
 
