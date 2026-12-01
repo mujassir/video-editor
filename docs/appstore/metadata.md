@@ -162,6 +162,7 @@ Set in App Store Connect on 2026-11-24: **147 countries or regions**. Not availa
 - Build **1.1.0 (5)** uploaded 2026-11-29: the single-row Animate panel with one animation per clip (`ANM-1`, `ANM-6`).
 - Build **1.1.0 (6)** uploaded 2026-12-01: App Store review ask after export (`ASK-1`…`ASK-5`).
 - Build **1.1.0 (7)** uploaded 2026-12-01: review ask uses Apple's rating sheet only (`ASK-2`), and a one-time What's New sheet after an update (`WHN-1`…`WHN-5`).
+- Build **1.1.0 (8)** uploaded 2026-12-01: Animate tiles play the selected clip (`ANM-1`), a photo's In/Out lasts as long as the photo up to 3 s (`ANM-2`), and picking an animation replays the clip from its start (`PRV-5`).
 - Internal group **Internal Testers** with automatic distribution: every new build goes to its testers without review.
 - Not submitted for App Review.
 - To upload the next build, raise `CURRENT_PROJECT_VERSION` in `project.yml` first (build numbers must go up).
